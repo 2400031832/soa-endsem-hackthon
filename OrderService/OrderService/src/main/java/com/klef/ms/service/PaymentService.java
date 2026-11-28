@@ -13,4 +13,6 @@ public interface PaymentService {
     PaymentResponse getPaymentByOrderId(Long orderId);
     OrderResponse adminApproveOrRejectOrder(Long orderId, AdminOrderActionRequest action);
     List<OrderResponse> getOrdersAwaitingApproval();
+    PaymentResponse mockPaymentSuccess(Long orderId);
+    java.util.Map<String, String> getProductDownloadUrl(Long orderId);
 }

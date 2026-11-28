@@ -8,15 +8,16 @@ import org.springframework.web.bind.annotation.*;
 import com.klef.ms.dto.*;
 import com.klef.ms.service.PaymentService;
 
-import lombok.RequiredArgsConstructor;
-
 @RestController
 @RequestMapping("/payment")
-@RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class PaymentController {
 
     private final PaymentService paymentService;
+
+    public PaymentController(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
 
     /**
      * Step 1: Buyer initiates payment — creates Razorpay order on backend
@@ -44,6 +45,15 @@ public class PaymentController {
      */
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<PaymentResponse>> getPaymentsByUser(@PathVariable Long userId) {
+        return ResponseEntity.ok(paymentService.getPaymentsByUserId(userId));
+    }
+
+    /**
+     * Buyer: get my orders with payment status
+     * GET /payment/buyer/{userId}/orders
+     */
+    @GetMapping("/buyer/{userId}/orders")
+    public ResponseEntity<List<PaymentResponse>> getBuyerOrders(@PathVariable Long userId) {
         return ResponseEntity.ok(paymentService.getPaymentsByUserId(userId));
     }
 
@@ -83,5 +93,23 @@ public class PaymentController {
             @PathVariable Long orderId,
             @RequestBody AdminOrderActionRequest request) {
         return ResponseEntity.ok(paymentService.adminApproveOrRejectOrder(orderId, request));
+    }
+
+    /**
+     * TEST MODE ONLY: Mock a successful payment without Razorpay keys
+     * POST /payment/test/mock-success/{orderId}
+     */
+    @PostMapping("/test/mock-success/{orderId}")
+    public ResponseEntity<PaymentResponse> mockPaymentSuccess(@PathVariable Long orderId) {
+        return ResponseEntity.ok(paymentService.mockPaymentSuccess(orderId));
+    }
+
+    /**
+     * Get product download URL after payment is confirmed
+     * GET /payment/order/{orderId}/download
+     */
+    @GetMapping("/order/{orderId}/download")
+    public ResponseEntity<?> getDownloadUrl(@PathVariable Long orderId) {
+        return ResponseEntity.ok(paymentService.getProductDownloadUrl(orderId));
     }
 }

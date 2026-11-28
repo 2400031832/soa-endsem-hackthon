@@ -2,9 +2,7 @@ package com.klef.ms.dto;
 
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.Data;
 
-@Data
 public class OrderRequest 
 {
     @NotNull(message = "User ID is required")
@@ -16,4 +14,10 @@ public class OrderRequest
     @Positive(message = "Quantity must be positive")
     private Integer quantity;
 
+    public Long getUserId() { return userId; }
+    public void setUserId(Long userId) { this.userId = userId; }
+    public Long getProductId() { return productId; }
+    public void setProductId(Long productId) { this.productId = productId; }
+    public Integer getQuantity() { return quantity; }
+    public void setQuantity(Integer quantity) { this.quantity = quantity; }
 }

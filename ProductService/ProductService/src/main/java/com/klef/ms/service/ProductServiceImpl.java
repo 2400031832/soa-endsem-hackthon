@@ -26,6 +26,7 @@ public class ProductServiceImpl implements ProductService
                 .category(request.getCategory())
                 .price(request.getPrice())
                 .quantity(request.getQuantity())
+                .fileUrl(request.getFileUrl())
                 .build();
 
         Product savedProduct = repository.save(product);
@@ -61,6 +62,7 @@ public class ProductServiceImpl implements ProductService
         product.setCategory(request.getCategory());
         product.setPrice(request.getPrice());
         product.setQuantity(request.getQuantity());
+        product.setFileUrl(request.getFileUrl());
 
         Product updatedProduct = repository.save(product);
 
@@ -84,6 +86,7 @@ public class ProductServiceImpl implements ProductService
                 .category(product.getCategory())
                 .price(product.getPrice())
                 .quantity(product.getQuantity())
+                .fileUrl(product.getFileUrl())
                 .build();
     }
 }

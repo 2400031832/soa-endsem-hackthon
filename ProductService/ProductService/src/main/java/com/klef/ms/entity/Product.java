@@ -34,4 +34,7 @@ public class Product
 
     @Column(nullable = false)
     private Integer quantity;
+
+    @Column(name = "file_url")
+    private String fileUrl;
 }

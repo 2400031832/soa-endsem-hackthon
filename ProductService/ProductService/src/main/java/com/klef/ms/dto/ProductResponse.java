@@ -1,10 +1,14 @@
 package com.klef.ms.dto;
 
+import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 @Data
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class ProductResponse 
 {
     private Long id;
@@ -12,4 +16,5 @@ public class ProductResponse
     private String category;
     private Double price;
     private Integer quantity;
+    private String fileUrl;
 }

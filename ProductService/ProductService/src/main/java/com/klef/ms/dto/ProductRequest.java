@@ -19,4 +19,6 @@ public class ProductRequest
 
     @PositiveOrZero(message = "Quantity should be zero or positive")
     private Integer quantity;
+
+    private String fileUrl;
 }

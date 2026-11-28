@@ -3,7 +3,6 @@ package com.klef.ms.service;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.klef.ms.client.ProductClient;
@@ -16,17 +15,18 @@ import com.klef.ms.entity.Order;
 import com.klef.ms.exception.ResourceNotFoundException;
 import com.klef.ms.repository.OrderRepository;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class OrderServiceImpl implements OrderService 
 {
     private final OrderRepository repository;
-    
     private final UserClient userClient;
-    
     private final ProductClient productClient;
+
+    public OrderServiceImpl(OrderRepository repository, UserClient userClient, ProductClient productClient) {
+        this.repository = repository;
+        this.userClient = userClient;
+        this.productClient = productClient;
+    }
     
 
     @Override

@@ -19,19 +19,27 @@ import com.klef.ms.entity.Payment.PaymentStatus;
 import com.klef.ms.exception.ResourceNotFoundException;
 import com.klef.ms.repository.OrderRepository;
 import com.klef.ms.repository.PaymentRepository;
+import com.klef.ms.client.ProductClient;
 import com.razorpay.RazorpayClient;
 import com.razorpay.RazorpayException;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Service
-@RequiredArgsConstructor
-@Slf4j
 public class PaymentServiceImpl implements PaymentService {
+
+    private static final Logger log = LoggerFactory.getLogger(PaymentServiceImpl.class);
 
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
+    private final ProductClient productClient;
+
+    public PaymentServiceImpl(PaymentRepository paymentRepository, OrderRepository orderRepository, ProductClient productClient) {
+        this.paymentRepository = paymentRepository;
+        this.orderRepository = orderRepository;
+        this.productClient = productClient;
+    }
 
     @Value("${razorpay.key.id}")
     private String razorpayKeyId;
@@ -189,6 +197,31 @@ public class PaymentServiceImpl implements PaymentService {
                 .collect(Collectors.toList());
     }
 
+    @Override
+    @Transactional
+    public PaymentResponse mockPaymentSuccess(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        Payment payment = paymentRepository.findByOrder_Id(orderId)
+                .orElse(Payment.builder().order(order).build());
+
+        payment.setRazorpayOrderId("order_MOCK_" + orderId);
+        payment.setRazorpayPaymentId("pay_MOCK_" + System.currentTimeMillis());
+        payment.setRazorpaySignature("mock_signature_verified");
+        payment.setAmount(order.getTotalAmount());
+        payment.setCurrency("INR");
+        payment.setPaymentStatus(PaymentStatus.SUCCESS);
+        payment.setSignatureVerified(true);
+        paymentRepository.save(payment);
+
+        order.setOrderStatus(OrderStatus.AWAITING_ADMIN_APPROVAL);
+        orderRepository.save(order);
+
+        log.info("[TEST MODE] Mock payment success for Order ID: {}", orderId);
+        return mapPaymentToResponse(payment);
+    }
+
     // ─── Helpers ──────────────────────────────────────────────────────────────
 
     private boolean verifySignature(String razorpayOrderId, String razorpayPaymentId, String signature) {
@@ -238,5 +271,25 @@ public class PaymentServiceImpl implements PaymentService {
                 .razorpayOrderId(payment != null ? payment.getRazorpayOrderId() : null)
                 .paymentStatus(payment != null ? payment.getPaymentStatus() : null)
                 .build();
+    }
+
+    @Override
+    public java.util.Map<String, String> getProductDownloadUrl(Long orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found: " + orderId));
+
+        if (order.getOrderStatus() != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("Product is only accessible after payment is confirmed. Current status: " + order.getOrderStatus());
+        }
+
+        ProductResponse product = productClient.getProductById(order.getProductId());
+
+        java.util.Map<String, String> response = new java.util.LinkedHashMap<>();
+        response.put("orderId", String.valueOf(orderId));
+        response.put("productId", String.valueOf(order.getProductId()));
+        response.put("productName", product.getName());
+        response.put("fileUrl", product.getFileUrl() != null ? product.getFileUrl() : "No download URL set for this product");
+        response.put("status", "CONFIRMED");
+        return response;
     }
 }
