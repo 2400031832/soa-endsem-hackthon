@@ -1,0 +1,36 @@
+# Maven build outputs
+target/
+*.class
+*.jar
+*.war
+
+# Eclipse workspace files (do NOT push these)
+.metadata/
+.classpath
+.project
+.settings/
+.factorypath
+.springBeans
+*.launch
+RemoteSystemsTempFiles/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Spring Boot DevTools restart
+.mvn/
+mvnw
+mvnw.cmd
+
+# Environment secrets
+*.env
