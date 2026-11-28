@@ -101,6 +101,10 @@ public class OrderServiceImpl implements OrderService
                 .productId(order.getProductId())
                 .quantity(order.getQuantity())
                 .totalAmount(order.getTotalAmount())
+                .orderStatus(order.getOrderStatus())
+                .createdAt(order.getCreatedAt())
+                .updatedAt(order.getUpdatedAt())
+                .adminRemarks(order.getAdminRemarks())
                 .build();
     }
 
